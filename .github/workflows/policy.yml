@@ -1,0 +1,29 @@
+name: Check MTA-STS policy
+
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check the policy and its documented copy
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          policy = Path('.well-known/mta-sts.txt').read_text(encoding='ascii')
+          lines = policy.splitlines()
+          assert lines[0] == 'version: STSv1'
+          assert [line for line in lines if line.startswith('mode:')] == ['mode: enforce']
+          assert any(line.startswith('mx: ') and line[4:] for line in lines)
+          assert len([line for line in lines if line.startswith('max_age: ') and line[9:].isdigit()]) == 1
+          section = Path('README.md').read_text(encoding='utf-8').split('## Served policy\n', 1)[1]
+          assert section.split('```\n', 2)[1] == policy
+          PY

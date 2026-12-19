@@ -29,11 +29,13 @@ Path: `https://mta-sts.toppymicros.com/.well-known/mta-sts.txt`
 
 ```
 version: STSv1
-mode: testing
+mode: enforce
 mx: mail.protonmail.ch
 mx: mailsec.protonmail.ch
 max_age: 86400
 ```
+
+The file in this repository mirrors the policy already served over HTTPS. Compare it with the live response before deploying any change.
 
 ## DNS TXT record
 
@@ -78,6 +80,7 @@ If you want to reuse this repo for your company domain, replace `toppymicros.com
 - Added `.well-known/mta-sts.txt` with Proton Mail MX hosts, `mode: testing`, and `max_age: 86400`.
 - Added `.nojekyll` so GitHub Pages serves the `.well-known` path.
 - Documented the required TXT at `_mta-sts.toppymicros.com` and policy details above.
+- Synchronized the repository and served-policy example with the live `enforce` policy. The MX entries and `max_age` are unchanged.
 
 ## License
 
